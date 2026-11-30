@@ -17,8 +17,9 @@ public:
         cout << "Enter Patient ID: ";
         cin >> patientId;
 
-        cout << "Enter Patient Name: ";
         cin.ignore();
+
+        cout << "Enter Patient Name: ";
         getline(cin, name);
 
         cout << "Enter Age: ";
@@ -38,12 +39,58 @@ public:
     }
 };
 
+// Doctor class
+class Doctor
+{
+public:
+    int doctorId;
+    string doctorName;
+    int departmentId;
+    string departmentName;
+    int availableSlots;
+
+    void getDoctorDetails()
+    {
+        cout << "Enter Doctor ID: ";
+        cin >> doctorId;
+
+        cin.ignore();
+
+        cout << "Enter Doctor Name: ";
+        getline(cin, doctorName);
+
+        cout << "Enter Department ID: ";
+        cin >> departmentId;
+
+        cin.ignore();
+
+        cout << "Enter Department Name: ";
+        getline(cin, departmentName);
+
+        cout << "Enter Available Slots: ";
+        cin >> availableSlots;
+    }
+
+    void displayDoctorDetails()
+    {
+        cout << "\nDoctor ID: " << doctorId;
+        cout << "\nDoctor Name: " << doctorName;
+        cout << "\nDepartment ID: " << departmentId;
+        cout << "\nDepartment Name: " << departmentName;
+        cout << "\nAvailable Slots: " << availableSlots;
+        cout << "\n--------------------------\n";
+    }
+};
+
 // Hospital class
 class Hospital
 {
 private:
     Patient p[50];
+    Doctor d[50];
+
     int count = 0;
+    int doctorCount = 0;
 
 public:
     void addPatient()
@@ -101,6 +148,40 @@ public:
         cout << "\nPatient Details Saved Successfully!\n";
     }
 
+    // Add doctor
+    void addDoctor()
+    {
+        if (doctorCount >= 50)
+        {
+            cout << "Doctor limit reached!\n";
+            return;
+        }
+
+        cout << "\nEnter Doctor Details\n";
+        d[doctorCount].getDoctorDetails();
+
+        doctorCount++;
+
+        cout << "\nDoctor Added Successfully!\n";
+    }
+
+    // Display doctors
+    void displayDoctors()
+    {
+        if (doctorCount == 0)
+        {
+            cout << "\nNo Doctor Records Found!\n";
+            return;
+        }
+
+        cout << "\nDoctor Records\n";
+
+        for (int i = 0; i < doctorCount; i++)
+        {
+            d[i].displayDoctorDetails();
+        }
+    }
+
     void menu()
     {
         int choice;
@@ -113,6 +194,8 @@ public:
             cout << "1. Add Patient\n";
             cout << "2. Display Patients\n";
             cout << "3. Save Patient Details\n";
+            cout << "4. Add Doctor\n";
+            cout << "5. Display Doctors\n";
             cout << "0. Exit\n";
 
             cout << "Enter your choice: ";
@@ -130,6 +213,14 @@ public:
 
                 case 3:
                     saveToFile();
+                    break;
+
+                case 4:
+                    addDoctor();
+                    break;
+
+                case 5:
+                    displayDoctors();
                     break;
 
                 case 0:
