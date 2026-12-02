@@ -82,7 +82,7 @@ public:
     }
 };
 
-// Appointment class - NEW
+// Appointment class
 class Appointment
 {
 public:
@@ -105,7 +105,7 @@ public:
     }
 };
 
-// QueueToken class - NEW
+// QueueToken class
 class QueueToken
 {
 public:
@@ -124,6 +124,34 @@ public:
     }
 };
 
+// Consultation class - NEW
+class Consultation
+{
+public:
+    int consultationId;
+    int appointmentId;
+    int patientId;
+    string status;
+    string followUpNeeded;
+    string followUpDate;
+
+    void displayConsultation()
+    {
+        cout << "\nConsultation ID: " << consultationId;
+        cout << "\nAppointment ID: " << appointmentId;
+        cout << "\nPatient ID: " << patientId;
+        cout << "\nConsultation Status: " << status;
+        cout << "\nFollow-up Needed: " << followUpNeeded;
+
+        if (followUpNeeded == "Yes")
+        {
+            cout << "\nFollow-up Date: " << followUpDate;
+        }
+
+        cout << "\n--------------------------\n";
+    }
+};
+
 // Hospital class
 class Hospital
 {
@@ -132,11 +160,13 @@ private:
     Doctor d[50];
     Appointment a[100];
     QueueToken q[100];
+    Consultation c[100];
 
     int count = 0;
     int doctorCount = 0;
     int appointmentCount = 0;
     int tokenCount = 0;
+    int consultationCount = 0;
 
 public:
 
@@ -395,6 +425,135 @@ public:
         cout << "\nAppointment Details Saved Successfully!\n";
     }
 
+    // Complete consultation
+    void completeConsultation()
+    {
+        if (consultationCount >= 100)
+        {
+            cout << "Consultation limit reached!\n";
+            return;
+        }
+
+        if (appointmentCount == 0)
+        {
+            cout << "No appointments available!\n";
+            return;
+        }
+
+        int id;
+        int index = -1;
+
+        cout << "\nEnter Appointment ID: ";
+        cin >> id;
+
+        // Find booked appointment
+        for (int i = 0; i < appointmentCount; i++)
+        {
+            if (a[i].appointmentId == id &&
+                a[i].status == "Booked")
+            {
+                index = i;
+                break;
+            }
+        }
+
+        if (index == -1)
+        {
+            cout << "\nAppointment not found or already completed!\n";
+            return;
+        }
+
+        // Store consultation details
+        c[consultationCount].consultationId =
+            consultationCount + 1;
+
+        c[consultationCount].appointmentId = id;
+
+        c[consultationCount].patientId =
+            a[index].patientId;
+
+        c[consultationCount].status = "Completed";
+
+        // Update appointment status
+        a[index].status = "Completed";
+
+        cout << "\nIs Follow-up Needed? (Yes/No): ";
+        cin >> c[consultationCount].followUpNeeded;
+
+        if (c[consultationCount].followUpNeeded == "Yes" ||
+            c[consultationCount].followUpNeeded == "yes")
+        {
+            cin.ignore();
+
+            cout << "Enter Follow-up Date: ";
+            getline(cin, c[consultationCount].followUpDate);
+        }
+        else
+        {
+            c[consultationCount].followUpNeeded = "No";
+            c[consultationCount].followUpDate = "Not Required";
+        }
+
+        // Update corresponding queue token
+        for (int i = 0; i < tokenCount; i++)
+        {
+            if (q[i].appointmentId == id)
+            {
+                q[i].status = "Completed";
+                break;
+            }
+        }
+
+        cout << "\nConsultation Completed Successfully!\n";
+
+        c[consultationCount].displayConsultation();
+
+        consultationCount++;
+    }
+
+    // Display consultations
+    void displayConsultations()
+    {
+        if (consultationCount == 0)
+        {
+            cout << "\nNo Consultation Records Found!\n";
+            return;
+        }
+
+        cout << "\nConsultation Records\n";
+
+        for (int i = 0; i < consultationCount; i++)
+        {
+            c[i].displayConsultation();
+        }
+    }
+
+    // Save consultation details
+    void saveConsultations()
+    {
+        ofstream file("consultations.txt");
+
+        if (!file)
+        {
+            cout << "Consultation file could not be opened!\n";
+            return;
+        }
+
+        for (int i = 0; i < consultationCount; i++)
+        {
+            file << c[i].consultationId << endl;
+            file << c[i].appointmentId << endl;
+            file << c[i].patientId << endl;
+            file << c[i].status << endl;
+            file << c[i].followUpNeeded << endl;
+            file << c[i].followUpDate << endl;
+        }
+
+        file.close();
+
+        cout << "\nConsultation Details Saved Successfully!\n";
+    }
+
     // Menu
     void menu()
     {
@@ -414,6 +573,9 @@ public:
             cout << "7. Display Appointments\n";
             cout << "8. Display Patient Queue\n";
             cout << "9. Save Appointment Details\n";
+            cout << "10. Complete Consultation\n";
+            cout << "11. Display Consultations\n";
+            cout << "12. Save Consultation Details\n";
             cout << "0. Exit\n";
 
             cout << "\nEnter your choice: ";
@@ -457,6 +619,18 @@ public:
                     saveAppointments();
                     break;
 
+                case 10:
+                    completeConsultation();
+                    break;
+
+                case 11:
+                    displayConsultations();
+                    break;
+
+                case 12:
+                    saveConsultations();
+                    break;
+
                 case 0:
                     cout << "\nExiting Program...\n";
                     break;
@@ -469,7 +643,7 @@ public:
     }
 };
 
-// Main function - kept at the bottom
+// Main function
 int main()
 {
     Hospital h;
